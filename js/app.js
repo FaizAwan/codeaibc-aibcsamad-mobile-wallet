@@ -1,0 +1,48 @@
+// Boot file. Loads after every page script so all routes are registered.
+// Wrapped in try/catch so any startup error is shown on screen instead of a blank page.
+(function boot() {
+  // Turn any thrown value (Error, string, plain object) into readable text.
+  function describe(err) {
+    if (err instanceof Error) return err.message + (err.stack ? '\n' + err.stack : '');
+    if (typeof err === 'string') return err;
+    try { return JSON.stringify(err); } catch (e) { return String(err); }
+  }
+
+  function showError(err) {
+    const app = document.getElementById('app');
+    if (!app) return;
+    const detail = describe(err).replace(/[<>&]/g, '');
+    app.innerHTML = `
+      <div class="auth-wrap">
+        <div class="auth-card" style="text-align:center">
+          <h2>Something went wrong</h2>
+          <p class="sub">The app could not start. The details below show the cause.</p>
+          <pre class="small muted" style="white-space:pre-wrap;text-align:left;max-height:240px;overflow:auto">${detail}</pre>
+          <button class="btn btn-primary btn-block" id="reset-app">Reset demo data</button>
+        </div>
+      </div>`;
+    document.getElementById('reset-app').onclick = () => {
+      Object.keys(localStorage).filter(k => k.startsWith('novapay:')).forEach(k => localStorage.removeItem(k));
+      location.hash = '#/splash';
+      location.reload();
+    };
+  }
+
+  try {
+    // Theme: respect saved choice, otherwise system preference.
+    const saved = Storage.get('theme', null);
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = saved || (prefersDark ? 'dark' : 'light');
+
+    // Initialise the ledger and seed notifications once.
+    WalletService.bootstrap();
+    Notifications.seedIfEmpty();
+
+    // Default to the splash screen when no route is set.
+    if (!location.hash) location.hash = '#/splash';
+    Router.start();
+  } catch (err) {
+    console.error('Vault Pay boot failed:', err);
+    showError(err);
+  }
+})();

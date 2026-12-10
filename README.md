@@ -1,2 +1,5 @@
-# codeaibc-aibcsamad-mobile-wallet
-mobile wallet by Aibc Samad
+# mobile wallet
+
+Built by **Aibc Samad** with CodeAIBC Studio.
+
+Live website: https://codeaibc.commandercity.org/aibcsamad/mobile-wallet/
